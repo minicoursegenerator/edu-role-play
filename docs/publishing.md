@@ -48,6 +48,18 @@ npm publish -w @edu-role-play/runtime
 npm publish -w edu-role-play
 ```
 
+## Pin the skill to the new CLI
+
+The skill runs the CLI as `npx edu-role-play@<version>`, and its `allowed-tools` line allows only that pinned command, so installed skills keep running the release they were reviewed with. Once the new version is live on npm, move the pins and commit:
+
+```bash
+node scripts/pin-skill-cli.mjs           # rewrites skills/edu-role-play to the CLI version
+node scripts/pin-skill-cli.mjs --check   # exits 1 if any pin is still behind
+git commit -am "chore(skill): pin edu-role-play@<version>"
+```
+
+Do this only after publishing: a pin to a version that is not on npm yet breaks the skill for everyone who installs it in between.
+
 ## Post-publish verification
 
 From a fresh directory outside the repo:
@@ -66,12 +78,12 @@ Also verify the skill flow from scratch:
 cd /tmp && mkdir erp-skill-verify && cd erp-skill-verify
 npx skills add minicoursegenerator/edu-role-play -a claude-code
 # then in Claude Code: /edu-role-play should be listed, and the agent should
-# be able to run `npx edu-role-play lint <file>` without errors
+# be able to run `npx -y edu-role-play@<version> lint <file>` without errors
 ```
 
 ## Version policy
 
-Until 1.0, bump all three together on every release. The CLI pins `@edu-role-play/core` and `@edu-role-play/runtime` to exact versions, so shipping a mismatched set will break installs.
+Until 1.0, bump all three together on every release. The CLI pins `@edu-role-play/core` and `@edu-role-play/runtime` to exact versions, so shipping a mismatched set will break installs. The skill pins the CLI the same way; see [Pin the skill to the new CLI](#pin-the-skill-to-the-new-cli).
 
 ## What ships in each tarball
 
